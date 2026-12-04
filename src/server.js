@@ -10,8 +10,6 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));
-
-// NOVO ENDPOINT: Envia a chave de API de forma segura para o front-end carregar o mapa
 app.get('/api/maps-key', (req, res) => {
     res.json({ key: process.env.GOOGLE_API_KEY });
 });
