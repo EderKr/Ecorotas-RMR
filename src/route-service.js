@@ -1,12 +1,15 @@
-const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
+function waypoint(point) {
+    if (point.address) return { address: point.address };
+    return { location: { latLng: { latitude: point.lat, longitude: point.lng } } };
+}
 
 async function calculateRoute({ origin, destination, travelMode }) {
     const url = 'https://routes.googleapis.com/directions/v2:computeRoutes';
     const requestBody = {
-        origin: { location: { latLng: { latitude: origin.lat, longitude: origin.lng } } },
-        destination: { location: { latLng: { latitude: destination.lat, longitude: destination.lng } } },
+        origin: waypoint(origin),
+        destination: waypoint(destination),
         travelMode: travelMode,
-        computeAlternativeRoutes: false,
+        computeAlternativeRoutes: travelMode === 'TRANSIT',
         languageCode: "pt-BR",
         units: "METRIC"
     };
@@ -15,10 +18,12 @@ async function calculateRoute({ origin, destination, travelMode }) {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'X-Goog-Api-Key': GOOGLE_API_KEY,
-            'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline,routes.legs'
+            'X-Goog-Api-Key': process.env.GOOGLE_API_KEY,
+            'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline,routes.legs' +
+                (travelMode === 'TRANSIT' ? ',routes.travelAdvisory.transitFare' : '')
         },
-        body: JSON.stringify(requestBody)
+        body: JSON.stringify(requestBody),
+        signal: AbortSignal.timeout(12000)
     });
 
     if (!response.ok) {

@@ -8,7 +8,7 @@ Aplicação **Full-Stack** desenvolvida como projeto acadêmico para a disciplin
 
 1. **Arquitetura Full-Stack Segura**: 
    - **Backend (Node.js + Express)**: Gerencia as requisições, protege as credenciais sensíveis e comunica-se de forma segura com os serviços da Google.
-   - **Frontend (HTML5, CSS3, JavaScript)**: Interface moderna e responsiva. A chave de API do mapa é solicitada dinamicamente pelo servidor (`/api/maps-key`), evitando a exposição de credenciais no repositório de código.
+   - **Frontend (HTML5, CSS3, JavaScript)**: Interface responsiva. O navegador obtém a chave do mapa em `/api/maps-key`.
 2. **Modo Claro / Escuro (Dark/Light Mode)**: 
    - Botão de alternância instantânea no canto superior direito do cabeçalho.
    - Preferência de tema salva automaticamente no navegador (`localStorage`).
@@ -63,7 +63,7 @@ Certifique-se de ter o **Node.js (versão 18 ou superior)** instalado em sua má
    GOOGLE_API_KEY=sua_chave_aqui_da_google_cloud
    PORT=3000
    ```
-   *(Nota: No Google Cloud Console, certifique-se de que a **Routes API**, a **Maps JavaScript API** e a **Places API** estejam ativadas para a sua chave).*
+   Para o servidor, habilite a **Routes API**. Para o mapa da interface, habilite a **Maps JavaScript API** e configure `GOOGLE_MAPS_BROWSER_KEY` com restrição por domínio. Se essa variável estiver ausente, o navegador recebe `GOOGLE_API_KEY` para compatibilidade com a configuração local anterior.
 
 ---
 
@@ -86,6 +86,14 @@ http://localhost:3000
 ## 🔒 Segurança no Controle de Chaves (GitHub Safe)
 
 O projeto foi estruturado seguindo boas práticas de segurança de software:
-- A chave privada do Google reside exclusivamente no arquivo `.env` no servidor backend.
-- O arquivo `.env` está listado no `.gitignore` e **nunca** será versionado ou enviado para o GitHub.
-- O front-end obtém a chave de acesso ao mapa de forma controlada através do endpoint interno do servidor (`/api/maps-key`).
+- Mantenha o arquivo `.env` fora do Git. O endpoint `/api/maps-key` entrega ao navegador a chave de mapa configurada. Use uma chave de navegador separada em instalações compartilhadas para que a chave da Routes API permaneça no servidor.
+
+## Cobertura, tarifas e acessibilidade
+
+- `src/catalog.js` é a fonte dos seletores de origem e destino. Cobre os 14 municípios da RMR. Terminais e estações possuem referências oficiais. Pontos chamados **Centro** são referências municipais resolvidas por endereço na Google Routes API. Todos os pontos têm coordenadas para exibir marcadores antes da consulta, com a fonte cartográfica dos novos pontos indicada no catálogo. A disponibilidade de itinerários depende do provedor e do horário consultado. [Mapa oficial da RMR](https://cf.pe.gov.br/observatorio/mapas/regioes/regioes-metropolitanas) · [© Colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright)
+- `src/fares.js` usa o horário local do Recife e aplica as tarifas conhecidas em centavos. Os anéis A e B são históricos e viraram Bilhete Único em 3 de março de 2024. A tabela prevê Bilhete Único, Anel G e linhas especiais ou opcionais identificadas. O Anel G depende de identificação na resposta do provedor. A estimativa VEM com desconto cobre a conexão linha 065–metrô no TI Prazeres, dentro da janela de duas horas. As demais conexões identificadas usam a soma das passagens, sinalizada como estimativa sem desconto. Se faltarem dados, o app usa a estimativa em reais da Google, quando existir, ou exibe **Indisponível**. O perfil Econômica compara os itinerários de transporte público retornados, priorizando tarifas disponíveis. [Resoluções do CSTM](https://www.granderecife.pe.gov.br/institucional/cstm/resolucoes-cstm/) · [Tabela da ARPE](https://www.arpe.pe.gov.br/tarifas2/transporte) · [Integração temporal](https://www.granderecife.pe.gov.br/servicos/integracao-temporal/) · [TI Prazeres](https://www.granderecife.pe.gov.br/2026/07/14/__trashed-20/)
+- Na seção **Ocorrências de acessibilidade**, selecione uma estação para registrar um elevador ou marque a localização de um obstáculo em calçada. O itinerário exibe os relatos de elevador nas estações de embarque ou desembarque e possíveis obstáculos a até 25 m de um trecho a pé. **Atualizar relatos** atualiza a lista e o estado dos avisos exibidos. Calcule a rota novamente para verificar novas ocorrências ao longo do trajeto. Os relatos são anônimos e comunitários, com confirmação e resolução pela comunidade. Elevadores expiram em 48 horas e obstáculos em sete dias sem reconfirmação. Os dados ficam em `data/reports.json` fora do Git, com gravação atômica para uma instância do servidor. Use `REPORT_FILE` para indicar outro arquivo.
+
+## Verificação e piloto SUS
+
+Execute `npm test` para verificar vigência das tarifas, integração VEM, catálogo e ciclo de vida dos alertas com itinerários simulados. O [protocolo do piloto SUS](docs/piloto-sus.md) descreve a sessão com pessoas idosas, os cenários, os dados a registrar e a pontuação.
