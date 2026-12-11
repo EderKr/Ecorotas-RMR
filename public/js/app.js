@@ -123,17 +123,29 @@ async function loadMap() {
 function updateMarkers() {
     if (!map) return;
     markers.forEach(marker => marker.setMap(null));
-    const points = ['origem', 'destino'].map(id => pointById.get(byId(id).value))
-        .filter(point => Number.isFinite(point?.mapPosition?.lat) && Number.isFinite(point.mapPosition.lng));
+    const points = ['origem', 'destino'].map(id => ({ id, point: pointById.get(byId(id).value) }))
+        .filter(({ point }) => Number.isFinite(point?.mapPosition?.lat) && Number.isFinite(point.mapPosition.lng));
     const bounds = new google.maps.LatLngBounds();
-    markers = points.map(point => {
+    markers = points.map(({ id, point }) => {
         const position = point.mapPosition;
         bounds.extend(position);
-        return new google.maps.Marker({ position, map, title: `${point.name} (${point.municipality})` });
+        return new google.maps.Marker({
+            position,
+            map,
+            title: `${point.name} (${point.municipality})`,
+            icon: {
+                path: 'M 0 0 C -3 -5 -10 -12 -10 -20 A 10 10 0 0 1 10 -20 C 10 -12 3 -5 0 0 Z',
+                fillColor: id === 'origem' ? '#1565c0' : '#d93025',
+                fillOpacity: 1,
+                strokeColor: '#000000',
+                strokeWeight: 1,
+                anchor: new google.maps.Point(0, 0)
+            }
+        });
     });
     if (points.length > 1) map.fitBounds(bounds);
     else if (points.length === 1) {
-        map.setCenter(points[0].mapPosition);
+        map.setCenter(points[0].point.mapPosition);
         map.setZoom(13);
     }
 }
