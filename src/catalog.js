@@ -4,7 +4,6 @@ const sources = {
     metro: 'https://www.gov.br/cbtu/pt-br/acesso-a-informacao/acoes-e-programas-1/copy_of_CARTA_AO_CIDADO_DIGITAL__Verso_311.pdf#page=23'
 };
 
-// Display coordinates for points routed by address. The route provider still resolves the address.
 const mapCoordinates = {
     ti_abreu: [-7.92192, -34.89531, 'way/647459584'],
     centro_aracoiaba: [-7.7857, -35.0899, 'node/3428985386'],
