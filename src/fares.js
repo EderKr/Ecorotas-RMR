@@ -69,7 +69,6 @@ function transitFare(route, payment, now) {
     const steps = stepsOf(route);
     const rides = steps.filter(step => step.travelMode === 'TRANSIT').map(step => boarding(step, now));
     if (rides.length && rides.every(ride => ride.cents !== null)) {
-        // The verified pair covers a two-boarding journey. Other combinations use boarding estimates.
         const integrated = payment === 'vem' && rides.length === 2 && integratesAtPrazeres(...rides);
         const amountCents = integrated ? Math.max(...rides.map(ride => ride.cents)) :
             rides.reduce((total, ride) => total + ride.cents, 0);
